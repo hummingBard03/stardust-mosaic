@@ -7,6 +7,11 @@
 ## 起動
 
 ```bash
+# 1. API キーを設定（AI 生成機能を使う場合）
+cp .env.example .env
+# .env を編集して VITE_ANTHROPIC_API_KEY を設定
+
+# 2. 開発サーバー起動
 node node_modules/vite/bin/vite.js
 # → http://localhost:5173/
 ```
@@ -54,6 +59,21 @@ node node_modules/vite/bin/vite.js
 | SVG | SVG 書き出し（ベクター・無限解像度） |
 | PNG | PNG 書き出し |
 | 🎲 振り直し | 全オブジェクトの seed をまとめて変更 |
+| ✦ AI 生成 | テキストの説明から Claude API でイラストを自動生成 |
+
+### AI 生成（✦ AI 生成ボタン）
+
+テキストでイラストを説明すると、Claude API が `ProjectDoc` JSON を生成してそのままキャンバスに展開します。
+
+- 日本語・英語どちらでも入力可
+- `Ctrl+Enter` で素早く生成
+- 生成後は通常通り編集・書き出し可能
+
+## 環境変数
+
+| 変数名 | 説明 |
+|--------|------|
+| `VITE_ANTHROPIC_API_KEY` | Anthropic API キー（AI 生成機能に必要。[console.anthropic.com](https://console.anthropic.com/) で取得） |
 
 ## アーキテクチャ
 

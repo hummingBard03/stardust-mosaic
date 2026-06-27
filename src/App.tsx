@@ -3,8 +3,10 @@ import { Toolbar } from './app/components/Toolbar';
 import { LayerPanel } from './app/components/LayerPanel';
 import { Inspector } from './app/components/Inspector';
 import { Canvas } from './app/components/Canvas';
+import { AiPromptModal } from './app/components/AiPromptModal';
 import { useProject } from './app/hooks/useProject';
 import { useCanvas } from './app/hooks/useCanvas';
+import { useClaudeGenerate } from './app/hooks/useClaudeGenerate';
 import { ToolType, SceneObject, BackgroundConfig } from './core/types';
 import { serializeToSvg } from './render/svgSerializer';
 import { background, backgroundGradDef, generateObject } from './core/generators';
@@ -14,9 +16,11 @@ import './App.css';
 export default function App() {
   const { doc, setDoc, undo, redo, canUndo, canRedo, addObject, updateObject, removeObject, reorderObjects, regenerateObject, reshuffleAll, newProject, loadProject } = useProject();
   const { canvasRef, isGenerating } = useCanvas(doc);
+  const { generate, loading: aiLoading, error: aiError } = useClaudeGenerate();
   const [tool, setTool] = useState<ToolType>('select');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scale, setScale] = useState(0.4);
+  const [showAiModal, setShowAiModal] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const selected = doc.objects.find(o => o.id === selectedId) ?? null;
@@ -55,6 +59,14 @@ export default function App() {
     if (obj) updateObject(id, { locked: !obj.locked } as Partial<SceneObject>);
   }, [doc, updateObject]);
 
+  const onAiGenerate = useCallback(async (prompt: string) => {
+    const result = await generate(prompt);
+    if (result) {
+      loadProject(JSON.stringify(result));
+      setShowAiModal(false);
+    }
+  }, [generate, loadProject]);
+
   const onBgChange = useCallback((bg: BackgroundConfig) => setDoc(d => ({ ...d, background: bg })), [setDoc]);
   const onSeedChange = useCallback((seed: number) => setDoc(d => ({ ...d, globalSeed: seed })), [setDoc]);
 
@@ -88,7 +100,8 @@ export default function App() {
     <div className="app">
       <Toolbar tool={tool} onToolChange={setTool} onUndo={undo} onRedo={redo} canUndo={canUndo} canRedo={canRedo}
         onNew={newProject} onSaveJson={onSaveJson} onLoadJson={() => fileRef.current?.click()}
-        onExportSvg={onExportSvg} onExportPng={onExportPng} onReshuffle={reshuffleAll} />
+        onExportSvg={onExportSvg} onExportPng={onExportPng} onReshuffle={reshuffleAll}
+        onAiGenerate={() => setShowAiModal(true)} />
       <div className="workspace">
         <LayerPanel objects={doc.objects} selectedId={selectedId} onSelect={setSelectedId}
           onToggleHidden={onToggleHidden} onToggleLocked={onToggleLocked}
@@ -111,6 +124,14 @@ export default function App() {
           <button className="smb" onClick={() => setScale(0.4)}>fit</button>
         </div>
       </div>
+      {showAiModal && (
+        <AiPromptModal
+          loading={aiLoading}
+          error={aiError}
+          onGenerate={onAiGenerate}
+          onClose={() => !aiLoading && setShowAiModal(false)}
+        />
+      )}
       <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }}
         onChange={e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => loadProject(ev.target?.result as string); r.readAsText(f); e.target.value = ''; }} />
     </div>

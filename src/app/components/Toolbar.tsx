@@ -19,9 +19,10 @@ interface Props {
   onNew: () => void; onSaveJson: () => void; onLoadJson: () => void;
   onExportSvg: () => void; onExportPng: () => void;
   onReshuffle: () => void;
+  onAiGenerate: () => void;
 }
 
-export function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo, onNew, onSaveJson, onLoadJson, onExportSvg, onExportPng, onReshuffle }: Props) {
+export function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo, onNew, onSaveJson, onLoadJson, onExportSvg, onExportPng, onReshuffle, onAiGenerate }: Props) {
   return (
     <div className="toolbar">
       <div className="tb-group">
@@ -36,6 +37,8 @@ export function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo, 
         <button className="tb-btn" onClick={onRedo} disabled={!canRedo} title="やり直し">↪</button>
         <span className="tb-sep"/>
         <button className="tb-btn tb-accent" onClick={onReshuffle}>🎲 振り直し</button>
+        <span className="tb-sep"/>
+        <button className="tb-btn tb-ai" onClick={onAiGenerate} title="テキストからイラストを生成">✦ AI 生成</button>
       </div>
       <div className="tb-group tb-tools">
         {TOOLS.map(t => (
